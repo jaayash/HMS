@@ -34,6 +34,9 @@ Decisions that settle or override other docs. If a doc and this file disagree, *
 | D26 | 2026-12-04 | **v1 scope** as in `prd.md` §5. No inpatient, insurance, portal, notifications by SMS/email. Docker/CI are after v1. | `roadmap.md` |
 | D27 | 2026-12-04 | **UI is designed first as interactive Claude artifact mockups**, approved screen by screen, then built in React. | `ui_design.md` §8 |
 | D28 | 2026-12-04 | **Docs set:** prd, srs, architecture, folder_structure, database_design, api_specification, ui_design, coding_guidelines, naming_conventions, testing_strategy, git_workflow, roadmap, decisions. The original PRD is archived in `docs/archive/`. | |
+| D29 | 2026-12-10 | **Zustand for client-only state** (auth token + current user in memory, UI preferences). **TanStack Query for all server data.** Server data is never copied into Zustand. | `architecture.md` §9, `coding_guidelines.md` §7.2. Zustand stores can be read outside React (axios interceptor). |
+| D30 | 2026-12-10 | **Caching with .NET `HybridCache`**, in-memory in v1. **Redis** is added as the distributed layer after v1, together with Docker Compose; calling code doesn't change. Only reference data and permissions are cached, never patient or clinical records. | `architecture.md` §8.1 |
+| D31 | 2026-12-10 | **Work page by page, UI and API together.** For each page: agree the endpoint contract → build the UI page on MSW mock data → build the backend for that page → connect and test → next page. | `coding_guidelines.md` §2. Replaces "backend first, then UI" per milestone. |
 
 ## Open
 

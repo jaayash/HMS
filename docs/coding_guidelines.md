@@ -7,7 +7,7 @@ How we write code in HMS. Names follow [`naming_conventions.md`](naming_conventi
 ## 1. Principles
 
 1. **Understand before adding.** Every pattern here has a reason; if a reason doesn't apply, ask before using the pattern.
-2. **Small vertical steps.** Build one use case end to end (entity → handler → endpoint → test → UI) before starting the next.
+2. **One page at a time, UI and API together (D31).** Build a page in the UI, then the backend that page needs, connect them, and only then move to the next page.
 3. **No speculative abstractions.** No generic base repository, no interface with one implementation "just in case". Add it when a second use appears.
 4. **Business rules live in Domain or Application, never in controllers, EF configuration or the UI.**
 5. **The backend is the source of truth.** Never trust client-side validation, totals or permissions.
@@ -15,22 +15,53 @@ How we write code in HMS. Names follow [`naming_conventions.md`](naming_conventi
 
 ---
 
-## 2. Building a feature: the recipe
+## 2. Building a feature: the page-by-page recipe (D31)
 
-Example: *Register patient* (FR-PAT-01, FR-PAT-02, BR-PAT-01..03).
+We work in **slices**. A slice is one UI page (or one action on a page) plus exactly the backend it needs. A slice is finished when the page works against the real API, and only then do we start the next one.
 
-| Step | Where | What |
-|---|---|---|
-| 1 | `srs.md` | Find the requirement and business rule IDs |
-| 2 | Domain | Entity + behaviour + domain errors |
-| 3 | Infrastructure | EF configuration, add `DbSet`, migration, check in SSMS |
-| 4 | Application | Command, validator, handler, DTO, repository interface |
-| 5 | Infrastructure | Repository implementation, DI registration |
-| 6 | WebApi | Controller action with `[HasPermission]` |
-| 7 | Tests | Unit tests for rules, integration test for the endpoint |
-| 8 | Verify | `.http` file / Scalar, SSMS |
-| 9 | UI | api function → hook → schema → form/page → route |
-| 10 | Commit | One commit per logical step, mentioning requirement IDs |
+Example slice: *Register patient page* (FR-PAT-01, FR-PAT-02, BR-PAT-01..03).
+
+```mermaid
+flowchart LR
+    A["0. Contract<br/>endpoint + DTO"] --> B["1. UI page<br/>on mock data"]
+    B --> C["2. Backend<br/>for that page"]
+    C --> D["3. Connect<br/>real API, test"]
+    D --> E[Next page]
+```
+
+| Step | Where | What | Commit |
+|---|---|---|---|
+| **0. Contract** | `srs.md`, `api_specification.md`, approved mockup | Pick the page and its requirement IDs. Write down the endpoint(s) and request/response shape the page needs. Fix the API spec if the page needs something it doesn't have. | `docs` only if the spec changed |
+| **1. UI** | `HMS.UI/src/features/{feature}/` | `types` (mirror the DTOs) → `api` function → TanStack hook → Zod schema → components → page → route. Data comes from an **MSW mock handler** returning sample data in exactly the contract's shape. Build loading, empty, error and validation states. | `feat(ui): add register patient page` |
+| **2. Backend** | `HMS.Api/src/Modules/{Module}/` | Domain (entity, rules, errors) → Infrastructure (configuration, migration, check in SSMS) → Application (command, validator, handler, DTO, repository interface) → repository → controller with `[HasPermission]` → tests → verify with `.http` / Scalar. | one or more `feat({module}): ...` and `test({module}): ...` |
+| **3. Connect** | both | Turn the mock off for that endpoint, run the API and the UI together, walk through the page (happy path, validation error, conflict, no permission). Fix any mismatch between the TS types and the C# DTO. | `feat({module}): connect register patient page to api` (if anything changed) |
+
+**Why UI first, then backend:**
+- The page shows what data and actions are really needed, so the API returns what the screen uses, no more and no less.
+- You see the feature working on screen early.
+- Agreeing the contract in step 0 is what makes building the two halves separately safe.
+
+**Why not build the whole backend first:** it's easy to build endpoints the UI never uses, and mismatches only show up at the end.
+
+**Pages that need no new backend** (e.g. a layout change) skip steps 2–3. **Backend-only work** (e.g. the shared infrastructure in Milestone 1) is done as its own slice, verified with tests and `.http` requests.
+
+### Mocking with MSW
+
+[MSW (Mock Service Worker)](https://mswjs.io) intercepts the UI's HTTP requests in the browser and returns mock responses. The UI code (axios call, hook, page) is **the same** with or without mocks, so step 3 changes no UI code.
+
+```ts
+// features/patients/mocks/patientHandlers.ts
+export const patientHandlers = [
+  http.post(`${API}/patients`, async ({ request }) => {
+    const body = (await request.json()) as RegisterPatientRequest;
+    return HttpResponse.json({ patientId: 1, patientNumber: 'PAT-2026-00001', ...body }, { status: 201 });
+  }),
+];
+```
+
+- Mocks run only when `VITE_USE_MOCKS=true` (development).
+- Once a slice is connected, its handlers move to tests only (the same handlers are reused by Vitest, see `testing_strategy.md`).
+- Mock data is made up; never real patient data.
 
 ### 2.1 Domain entity
 
@@ -222,6 +253,7 @@ Never catch an exception just to log and rethrow; never swallow exceptions.
 - **Raw SQL:** only for reports or proven performance problems, always parameterized (`FromSql($"...")`), never string-concatenated.
 - **Migrations:** descriptive names, reviewed before applying, committed with the code. Never edit an applied migration.
 - **Cross-module:** never inject another module's DbContext or repository.
+- **Caching:** only through `HybridCache`, only for the data listed in `architecture.md` §8.1, and the write handler removes the key after saving. Never cache patient or clinical data.
 
 ---
 
@@ -270,7 +302,46 @@ export function usePatients(params: PatientListParams) {
 }
 ```
 
-### 7.2 Rules
+### 7.2 Which state goes where (D29)
+
+| Data | Tool | Example |
+|---|---|---|
+| Comes from the API | **TanStack Query** | patients, appointments, invoices, `/auth/me` |
+| Exists only in the browser, shared across pages | **Zustand** store in `src/stores/` | access token, sidebar collapsed, theme |
+| Used by one component only | `useState` | dialog open, selected tab |
+| Form input | React Hook Form | patient registration fields |
+| Shareable view state | URL search params | `?page=2&search=ram&status=Paid` |
+
+```ts
+// stores/authStore.ts
+interface AuthState {
+  accessToken: string | null;
+  user: CurrentUser | null;
+  setSession: (accessToken: string, user: CurrentUser) => void;
+  clearSession: () => void;
+}
+
+export const useAuthStore = create<AuthState>()((set) => ({
+  accessToken: null,
+  user: null,
+  setSession: (accessToken, user) => set({ accessToken, user }),
+  clearSession: () => set({ accessToken: null, user: null }),
+}));
+
+// api/httpClient.ts: works outside React components
+httpClient.interceptors.request.use((config) => {
+  const token = useAuthStore.getState().accessToken;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+```
+
+- **Never copy API data into Zustand.** Two copies drift apart and you lose TanStack Query's invalidation.
+- `authStore` is **not persisted** (the token stays in memory, D6). After a page reload, the app calls `/auth/refresh`, and the HttpOnly cookie gets a new token.
+- Select only what a component needs, `useAuthStore((s) => s.user)`, so it re-renders only when that piece changes.
+- One store per concern, kept small. No store per feature unless a feature really has shared client-only state.
+
+### 7.3 Rules
 
 - Components never call axios directly; they use hooks.
 - Forms: React Hook Form + Zod schema; show server `errors` from ProblemDetails on the matching fields.

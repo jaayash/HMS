@@ -187,7 +187,7 @@ HMS.UI/
 ├── tsconfig.json                     strict
 ├── eslint.config.js                  incl. naming-convention rule
 ├── components.json                   shadcn/ui config
-├── .env.example                      VITE_API_BASE_URL=https://localhost:7165/api/v1
+├── .env.example                      VITE_API_BASE_URL=https://localhost:7165/api/v1, VITE_USE_MOCKS=true
 ├── index.html
 ├── public/
 │   └── favicon.svg
@@ -196,7 +196,7 @@ HMS.UI/
     ├── app/
     │   ├── App.tsx
     │   ├── router.tsx                all routes, lazy-loaded per feature
-    │   ├── providers.tsx             QueryClientProvider, AuthProvider, Toaster
+    │   ├── providers.tsx             QueryClientProvider, Toaster, session bootstrap (refresh on load)
     │   └── ProtectedRoute.tsx        requires login + optional permission
     ├── api/
     │   ├── httpClient.ts             axios instance, token + refresh interceptor
@@ -208,14 +208,14 @@ HMS.UI/
     ├── features/                     one folder per backend module
     │   ├── auth/
     │   │   ├── api/authApi.ts
-    │   │   ├── context/AuthProvider.tsx
-    │   │   ├── hooks/useAuth.ts, usePermission.ts
+    │   │   ├── hooks/useLogin.ts, useLogout.ts, usePermission.ts
     │   │   └── pages/LoginPage.tsx
     │   ├── dashboard/
     │   ├── patients/
     │   │   ├── api/patientApi.ts
     │   │   ├── components/PatientTable.tsx, PatientForm.tsx, PatientHeader.tsx
     │   │   ├── hooks/usePatients.ts, usePatient.ts, useRegisterPatient.ts
+    │   │   ├── mocks/patientHandlers.ts    MSW handlers: sample data in the API contract shape
     │   │   ├── pages/PatientListPage.tsx, PatientCreatePage.tsx, PatientDetailsPage.tsx
     │   │   ├── schemas/patientSchema.ts
     │   │   └── types/patient.types.ts
@@ -226,6 +226,10 @@ HMS.UI/
     │   ├── billing/
     │   ├── reports/
     │   └── administration/
+    ├── mocks/                        MSW setup (D31): browser.ts combines each feature's handlers
+    ├── stores/                       Zustand, client-only state (D29)
+    │   ├── authStore.ts              access token (memory only), user, permissions
+    │   └── uiStore.ts                sidebar, theme, saved filters (persisted)
     ├── hooks/                        shared hooks: useDebounce.ts, usePagination.ts
     ├── lib/                          utils: formatDate.ts, formatCurrency.ts, cn.ts
     ├── types/                        shared types: PagedResult.ts, ProblemDetails.ts

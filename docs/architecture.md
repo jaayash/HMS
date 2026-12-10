@@ -215,6 +215,36 @@ HTTPS everywhere, CORS limited to the UI origin, rate limiting on `/auth/login`,
 | API docs | Built-in OpenAPI + Scalar UI in Development |
 | Health | `/health` with a DB check |
 | Config | `appsettings.json` + user secrets (dev) + environment variables (prod) |
+| Caching | `HybridCache`: in-memory in v1, Redis as the second level later (D30). See 8.1 |
+
+### 8.1 Caching (D30)
+
+We cache data that is **read on almost every request but changes rarely**. Everything else is read from SQL Server.
+
+| Cached | Key | Expiry | Cleared when |
+|---|---|---|---|
+| Permissions per role | `identity:role-permissions:{roleId}` | 30 min | A role's permissions are edited |
+| Departments list | `staff:departments` | 1 h | A department is created/edited |
+| Lab test catalog | `lab:tests` | 1 h | A test is created/edited |
+| Medicine catalog (search source) | `pharmacy:medicines` | 30 min | A medicine is created/edited |
+| Billing service catalog | `billing:services` | 1 h | A service is created/edited |
+| System settings | `audit:settings` | 1 h | Settings are saved |
+
+Rules:
+
+- **Never cache** patient records, clinical notes, lab results, stock quantities or invoice balances. They change often, must be exact, and are sensitive.
+- A module caches **its own data only**, with keys prefixed by the module name.
+- The write handler that changes the data removes the related key (`cache.RemoveAsync(...)`) after `SaveChangesAsync` succeeds. Expiry is only a safety net.
+- Code uses `HybridCache.GetOrCreateAsync(key, factory, ...)`. `HybridCache` also prevents a "stampede", where many requests rebuild the same entry at once.
+
+```mermaid
+flowchart LR
+    H[Handler] --> L1["L1: in-memory<br/>(per API instance)"]
+    L1 -- miss --> L2["L2: Redis<br/>(after v1)"]
+    L2 -- miss --> DB[(SQL Server)]
+```
+
+**Why `HybridCache` first:** we write the caching code once, now. Adding Redis later is one configuration line (`AddStackExchangeRedisCache`), with no handler changes, and it avoids running Redis on Windows before we have Docker. Redis becomes necessary when there is more than one API instance, because each instance's in-memory cache would otherwise hold different data.
 
 ---
 
@@ -224,8 +254,9 @@ HTTPS everywhere, CORS limited to the UI origin, rate limiting on `/auth/login`,
 |---|---|
 | Build | Vite + React + TypeScript (strict) |
 | Routing | React Router, with route guards based on `/auth/me` permissions |
-| Server state | TanStack Query (caching, loading/error states, invalidation) |
-| HTTP | Axios instance: attaches the access token; on 401 calls `/auth/refresh` once, then retries |
+| Server state | TanStack Query (caching, loading/error states, invalidation): everything that comes from the API |
+| Client state | Zustand (D29): `authStore` (access token **in memory only**, current user, permissions) and `uiStore` (sidebar, theme, saved filters; persisted to localStorage) |
+| HTTP | Axios instance: reads the token from `authStore`; on 401 calls `/auth/refresh` once, then retries |
 | Forms | React Hook Form + Zod |
 | UI kit | Tailwind CSS + shadcn/ui, Lucide icons, Recharts for charts |
 | Structure | Feature folders that mirror backend modules (`features/patients`) |
