@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The module's public face: IIdentityModule and integration events.
+    This is the ONLY Identity project other modules may reference. It must stay dependency-free.
+  -->
+
+</Project>

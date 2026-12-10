@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- IdentityDbContext, EF configurations, migrations, repositories and AddIdentityModule(). -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hms.Modules.Identity.Application\Hms.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Hms.Shared.Infrastructure\Hms.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

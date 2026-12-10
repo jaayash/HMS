@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entities and business rules for the Identity module. Depends on nothing but the shared kernel. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Hms.Shared.Kernel\Hms.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,31 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+TestResults/
+publish/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+secrets.json
+
+# Node / React
+node_modules/
+dist/
+.vite/
+coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Claude local settings
+.claude/settings.local.json

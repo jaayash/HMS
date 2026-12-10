@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Bootstrapper/">
+    <Project Path="src/Bootstrapper/Hms.WebApi/Hms.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Hms.Shared.Kernel/Hms.Shared.Kernel.csproj" />
+    <Project Path="src/Shared/Hms.Shared.Infrastructure/Hms.Shared.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Hms.Modules.Identity.Domain/Hms.Modules.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/Hms.Modules.Identity.Application/Hms.Modules.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Hms.Modules.Identity.Infrastructure/Hms.Modules.Identity.Infrastructure.csproj" />
+    <Project Path="src/Modules/Identity/Hms.Modules.Identity.Contracts/Hms.Modules.Identity.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="../.editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="../CLAUDE.md" />
+  </Folder>
+</Solution>

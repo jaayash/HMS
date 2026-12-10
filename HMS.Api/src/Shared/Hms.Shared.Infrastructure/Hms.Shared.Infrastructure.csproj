@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cross-cutting technical code every module reuses (EF interceptors, exception middleware, auth setup). -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hms.Shared.Kernel\Hms.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+</Project>

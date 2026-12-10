@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases (command/query handlers), DTOs, validators and the interfaces Infrastructure implements. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hms.Modules.Identity.Domain\Hms.Modules.Identity.Domain.csproj" />
+    <ProjectReference Include="..\Hms.Modules.Identity.Contracts\Hms.Modules.Identity.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

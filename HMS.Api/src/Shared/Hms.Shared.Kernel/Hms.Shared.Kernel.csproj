@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Small generic building blocks (base entity, Result, domain exceptions). No module logic, no EF Core. -->
+
+</Project>

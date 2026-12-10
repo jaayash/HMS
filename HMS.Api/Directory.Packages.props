@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Central Package Management: every NuGet version is set once here.
+    Project files use <PackageReference Include="X" /> without a Version.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13" />
+  </ItemGroup>
+</Project>
