@@ -5,7 +5,8 @@ An outpatient clinic/hospital management system covering registration, appointme
 | | |
 |---|---|
 | **Backend** | ASP.NET Core (.NET 10), EF Core Code First, SQL Server |
-| **Frontend** | React + TypeScript (Vite), Tailwind, shadcn/ui, TanStack Query |
+| **Frontend** | React + TypeScript (Vite), Tailwind, shadcn/ui, TanStack Query, Zustand |
+| **Caching** | .NET HybridCache (in-memory), Redis later |
 | **Architecture** | Modular monolith, Clean Architecture per module |
 
 ## Repository

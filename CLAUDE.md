@@ -13,7 +13,8 @@ Read this first in every new chat. Then read, in this order:
 - **What:** outpatient clinic/hospital management system. Learning project built with production habits.
 - **Owner / only developer:** Jayash. Claude writes code and explains it; Jayash reviews, pushes and merges.
 - **Backend:** `HMS.Api/` (solution `Hms.slnx`). ASP.NET Core .NET 10, controllers, EF Core Code First, SQL Server (inspected in SSMS).
-- **Frontend:** `HMS.UI/`. React + TypeScript (Vite), Tailwind + shadcn/ui, TanStack Query, React Hook Form + Zod.
+- **Frontend:** `HMS.UI/`. React + TypeScript (Vite), Tailwind + shadcn/ui, TanStack Query (server data), Zustand (client-only state), React Hook Form + Zod.
+- **Caching:** .NET `HybridCache`, in-memory now; Redis added after v1 (D30). Only reference data and permissions; never patient data.
 - **Architecture:** modular monolith. Each module = `Hms.Modules.{Module}.Domain / Application / Infrastructure / Contracts`; host `Hms.WebApi`; shared `Hms.Shared.Kernel` and `Hms.Shared.Infrastructure`.
 
 ## How we work (teaching mode)
@@ -21,7 +22,7 @@ Read this first in every new chat. Then read, in this order:
 Jayash is learning. For every piece of work:
 
 1. **Before coding:** say what we're building and why, in one or two sentences, with the requirement IDs (`FR-PAT-01`).
-2. **Code in small steps:** one layer or use case at a time, never the whole app at once.
+2. **Code in small steps, page by page (D31):** for each page, agree the endpoint contract → build the UI page on MSW mock data → build the backend that page needs → connect and test → then the next page. Within each half, one layer at a time. Never the whole app at once. Recipe: `docs/coding_guidelines.md` §2.
 3. **After coding, explain:**
    - **Logic:** how it works, walking through the flow.
    - **Why this approach:** the reason, and the main alternative not chosen.
@@ -51,7 +52,7 @@ Jayash is learning. For every piece of work:
 - Async everywhere with `CancellationToken`. No secrets or patient data in logs.
 - NuGet versions only in `HMS.Api/Directory.Packages.props`.
 - Don't add abstractions or folders "for later".
-- Frontend: strict TS, no `any`, feature folders, hooks for data, loading/empty/error states on every page.
+- Frontend: strict TS, no `any`, feature folders, hooks for data, loading/empty/error states on every page. API data lives in TanStack Query only, never copied into Zustand.
 
 ## Commands
 
@@ -76,6 +77,6 @@ Environment: Windows, PowerShell / Git Bash.
 
 - [x] Phase 0.1: documentation set drafted (`docs/`)
 - [x] Backend skeleton: `Hms.slnx`, `Hms.WebApi`, shared projects, Identity module projects (empty, builds clean)
-- [ ] Phase 0.2: first commit, `dev` branch, GitHub remote (Jayash)
+- [x] Phase 0.2: first commit, `dev` branch, GitHub remote (`github.com/jaayash/HMS`)
 - [ ] Phase 0.3: UI mockups as Claude artifacts (`docs/ui_design.md` §8)
 - [ ] Milestone 1: foundation and authentication
